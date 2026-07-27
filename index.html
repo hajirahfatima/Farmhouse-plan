@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 Farmhouse Trip Planner Studio</title>
+
+  <style>
+    /* BASE ROOT & COLOR PALETTES */
+    :root {
+      --bg-color: #f4f6f0;
+      --card-bg: #ffffff;
+      --text: #2c3e50;
+      --border: #d0d7de;
+
+      --accent: #2e7d32;
+      --accent-hover: #1b5e20;
+      --header-bg: #2e7d32;
+      --header-text: #ffffff;
+      --highlight: #e8f5e9;
+    }
+
+    /* COLOR THEMES */
+    [data-color="sunset"] { --accent: #e67e22; --accent-hover: #d35400; --header-bg: #d35400; --header-text: #ffffff; --highlight: #fdebd0; }
+    [data-color="ocean"] { --accent: #0288d1; --accent-hover: #01579b; --header-bg: #0288d1; --header-text: #ffffff; --highlight: #e0f7fa; }
+    [data-color="blossom"] { --accent: #ec407a; --accent-hover: #c2185b; --header-bg: #ec407a; --header-text: #ffffff; --highlight: #fce4ec; }
+    [data-color="lavender"] { --accent: #7e57c2; --accent-hover: #512da8; --header-bg: #673ab7; --header-text: #ffffff; --highlight: #ede7f6; }
+    [data-color="cyber"] { --accent: #00e676; --accent-hover: #00b0ff; --header-bg: #1a1a24; --header-text: #00e676; --highlight: #12121a; }
+    [data-color="emerald"] { --accent: #00695c; --accent-hover: #004d40; --header-bg: #004d40; --header-text: #ffffff; --highlight: #e0f2f1; }
+    [data-color="autumn"] { --accent: #bf360c; --accent-hover: #8c1d02; --header-bg: #8c1d02; --header-text: #ffffff; --highlight: #fbe9e7; }
+    [data-color="nordic"] { --accent: #455a64; --accent-hover: #263238; --header-bg: #37474f; --header-text: #ffffff; --highlight: #eceff1; }
+    [data-color="terracotta"] { --accent: #d87040; --accent-hover: #b35328; --header-bg: #bd5328; --header-text: #ffffff; --highlight: #fbebe6; }
+    [data-color="midnight"] { --accent: #3f51b5; --accent-hover: #1a237e; --header-bg: #1a237e; --header-text: #ffffff; --highlight: #e8eaf6; }
+
+    /* DARK MODE OVERRIDES */
+    [data-mode="dark"] {
+      --bg-color: #121212;
+      --card-bg: #1e1e1e;
+      --text: #e0e0e0;
+      --border: #333333;
+    }
+
+    [data-mode="dark"][data-color="default"] { --highlight: #1b2e1e; }
+    [data-mode="dark"][data-color="sunset"] { --highlight: #3a2212; }
+    [data-mode="dark"][data-color="ocean"] { --highlight: #0b2b3c; }
+    [data-mode="dark"][data-color="blossom"] { --highlight: #3b1123; }
+    [data-mode="dark"][data-color="lavender"] { --highlight: #231638; }
+    [data-mode="dark"][data-color="cyber"] { --highlight: #0d281e; --bg-color: #0a0a0f; --card-bg: #12121a; }
+    [data-mode="dark"][data-color="emerald"] { --highlight: #0a2924; }
+    [data-mode="dark"][data-color="autumn"] { --highlight: #311309; }
+    [data-mode="dark"][data-color="nordic"] { --highlight: #1f272b; }
+    [data-mode="dark"][data-color="terracotta"] { --highlight: #361f16; }
+    [data-mode="dark"][data-color="midnight"] { --highlight: #121838; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 15px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header h1 { font-size: 1.3rem; }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-toggle-mode {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--header-text);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-toggle-mode:hover { background: rgba(255, 255, 255, 0.3); }
+
+    /* MAIN LAYOUT */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      flex-direction: row;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .sidebar h3 {
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    .toolbox-item {
+      background: var(--highlight);
+      border: 1px dashed var(--accent);
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      cursor: grab;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .toolbox-item:hover { transform: translateY(-2px); }
+
+    .canvas-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      align-content: start;
+      min-height: 450px;
+    }
+
+    .drop-zone.drag-over {
+      background: var(--highlight);
+      border-color: var(--accent);
+    }
+
+    .placeholder-hint {
+      grid-column: 1 / -1;
+      text-align: center;
+      opacity: 0.6;
+      margin-top: 80px;
+      pointer-events: none;
+    }
+
+    /* WIDGET CARDS */
+    .widget-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .widget-header h4 { font-size: 1rem; color: var(--accent); }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #e57373;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: var(--card-bg);
+      color: var(--text);
+    }
+
+    .btn-action {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .btn-action:hover { background: var(--accent-hover); }
+
+    .countdown-display, .total-display {
+      font-size: 0.95rem;
+      font-weight: bold;
+      text-align: center;
+      color: var(--accent);
+      margin: 10px 0;
+      background: var(--highlight);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-container {
+      background: var(--border);
+      border-radius: 10px;
+      height: 12px;
+      width: 100%;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-align: right;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .item-list {
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    .list-item {
+      background: var(--highlight);
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border-left: 4px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .list-item.completed span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    @media (max-width: 768px) {
+      .main-layout { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 15px; }
+      .toolbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .toolbox-item { margin-bottom: 0; text-align: center; padding: 8px; font-size: 0.85rem; }
+      .canvas-container { padding: 12px; }
+      .drop-zone { grid-template-columns: 1fr; padding: 12px; }
+    }
+  </style>
+</head>
+<body data-mode="light" data-color="default">
+
+  <header>
+    <h1>🌿 Farmhouse Planner Studio</h1>
+    <div class="header-controls">
+      <select class="theme-select" onchange="changeColorTheme(this.value)">
+        <option value="default">🌿 Natural Green</option>
+        <option value="sunset">🌅 Sunset Warmth</option>
+        <option value="ocean">🌊 Ocean Breeze</option>
+        <option value="blossom">🌸 Cherry Blossom</option>
+        <option value="lavender">💜 Lavender Dreams</option>
+        <option value="cyber">⚡ Neon Cyber</option>
+        <option value="emerald">🌲 Forest Emerald</option>
+        <option value="autumn">🍂 Autumn Rust</option>
+        <option value="nordic">❄️ Nordic Slate</option>
+        <option value="terracotta">🏺 Rustic Terracotta</option>
+        <option value="midnight">🌌 Midnight Indigo</option>
+      </select>
+
+      <button class="btn-toggle-mode" onclick="toggleDarkMode()">🌙 Dark / ☀️ Light</button>
+      <button class="btn-action" style="width: auto; padding: 6px 12px;" onclick="clearCanvas()">Clear Board</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <div class="sidebar">
+      <h3>Widgets Toolbox</h3>
+      <div class="toolbox-grid">
+        <div class="toolbox-item" draggable="true" ondragstart="drag(event)" onclick="createWidgetElement('countdown')" data-type="countdown">⏳ Countdown</div>
+        <div class="toolbox-item" draggable="true" ondragstart="drag(event)" onclick="createWidgetElement('packing')" data-type="packing">🎒 Packing Checklist</div>
+        <div class="toolbox-item" draggable="true" ondragstart="drag(event)" onclick="createWidgetElement('budget')" data-type="budget">💰 Budget Calculator</div>
+        <div class="toolbox-item" draggable="true" ondragstart="drag(event)" onclick="createWidgetElement('songs')" data-type="songs">🎵 Song Playlist</div>
+        <div class="toolbox-item" draggable="true" ondragstart="drag(event)" onclick="createWidgetElement('routine')" data-type="routine">📅 Routine Maker</div>
+        <div class="toolbox-item" draggable="true" ondragstart="drag(event)" onclick="createWidgetElement('pool')" data-type="pool">🏊 Pool Safety Rules</div>
+      </div>
+    </div>
+
+    <div class="canvas-container">
+      <div class="drop-zone" id="dropZone" ondragover="allowDrop(event)" ondragleave="removeDropStyle(event)" ondrop="dropWidget(event)">
+        <div class="placeholder-hint" id="placeholderHint">📦 Drag or tap widgets from the toolbox to build your trip board!</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function changeColorTheme(colorName) { document.body.setAttribute('data-color', colorName); }
+
+    function toggleDarkMode() {
+      const currentMode = document.body.getAttribute('data-mode');
+      document.body.setAttribute('data-mode', currentMode === 'dark' ? 'light' : 'dark');
+    }
+
+    function allowDrop(ev) { ev.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+    function removeDropStyle(ev) { document.getElementById('dropZone').classList.remove('drag-over'); }
+    function drag(ev) { ev.dataTransfer.setData("text/plain", ev.target.dataset.type); }
+
+    function dropWidget(ev) {
+      ev.preventDefault();
+      document.getElementById('dropZone').classList.remove('drag-over');
+      const type = ev.dataTransfer.getData("text/plain");
+      if (type) createWidgetElement(type);
+    }
+
+    function clearCanvas() {
+      document.getElementById('dropZone').innerHTML = '<div class="placeholder-hint" id="placeholderHint">📦 Drag or tap widgets from the toolbox to build your trip board!</div>';
+    }
+
+    function createWidgetElement(type) {
+      const dropZone = document.getElementById('dropZone');
+      const hint = document.getElementById('placeholderHint');
+      if (hint) hint.style.display = 'none';
+
+      const card = document.createElement('div');
+      card.className = 'widget-card';
+
+      let content = '';
+
+      switch(type) {
+        case 'countdown':
+          const futureDate = new Date();
+          futureDate.setDate(futureDate.getDate() + 4);
+          content = `
+            <div class="widget-header">
+              <h4>⏳ Live Trip Countdown</h4>
+              <button class="delete-btn" onclick="removeWidget(this)">×</button>
+            </div>
+            <label>Trip Name:</label>
+            <input type="text" placeholder="e.g., Weekend Farm Getaway" value="Farmhouse Getaway" />
+            <label>Trip Date & Time:</label>
+            <input type="datetime-local" class="date-input" value="${futureDate.toISOString().slice(0, 16)}" onchange="startCountdown(this)" />
+            <div class="countdown-display">Calculating...</div>
+          `;
+          break;
+
+        case 'packing':
+          content = `
+            <div class="widget-header">
+              <h4>🎒 Packing Checklist</h4>
+              <button class="delete-btn" onclick="removeWidget(this)">×</button>
+            </div>
+            <div class="progress-text">0% Packed (0/0)</div>
+            <div class="progress-container">
+              <div class="progress-bar"></div>
+            </div>
+            <input type="text" class="pack-input" placeholder="e.g., Towels, Swimsuits, Snacks..." />
+            <button class="btn-action" onclick="addPackingItem(this)">Add Item</button>
+            <div class="item-list pack-list"></div>
+          `;
+          break;
+
+        case 'budget':
+          content = `
+            <div class="widget-header">
+              <h4>💰 Budget & Expense Tracker</h4>
+              <button class="delete-btn" onclick="removeWidget(this)">×</button>
+            </div>
+            <label>Target Budget ($):</label>
+            <input type="number" class="target-budget" placeholder="e.g., 500" value="500" oninput="updateExpenseTotal(this.closest('.widget-card'))" />
+            
+            <input type="text" class="expense-desc" placeholder="Expense Name (e.g., Snacks)" />
+            <input type="number" class="expense-amount" placeholder="Cost ($)" />
+            <button class="btn-action" onclick="addExpense(this)">Add Expense</button>
+            
+            <div class="total-display">
+              <div>Spent: $0.00 / $500.00</div>
+              <div class="balance-text" style="font-size:0.85rem; margin-top:4px;">Remaining: $500.00</div>
+            </div>
+            <div class="item-list expense-list"></div>
+          `;
+          break;
+
+        case 'songs':
+          content = `
+            <div class="widget-header">
+              <h4>🎵 Trip Song Playlist</h4>
+              <button class="delete-btn" onclick="removeWidget(this)">×</button>
+            </div>
+            <input type="text" class="song-input" placeholder="Add song title or link..." />
+            <button class="btn-action" onclick="addSong(this)">Add Song</button>
+            <div class="item-list song-list"></div>
+          `;
+          break;
+
+        case 'routine':
+          content = `
+            <div class="widget-header">
+              <h4>📅 Routine & Activity Maker</h4>
+              <button class="delete-btn" onclick="removeWidget(this)">×</button>
+            </div>
+            <input type="text" class="routine-time" placeholder="Time (e.g., 6:00 PM)" />
+            <input type="text" class="routine-desc" placeholder="Activity (e.g., BBQ Dinner)" />
+            <button class="btn-action" onclick="addRoutine(this)">Add Activity</button>
+            <div class="item-list routine-list"></div>
+          `;
+          break;
+
+        case 'pool':
+          content = `
+            <div class="widget-header">
+              <h4>🏊 Pool Safety Rules</h4>
+              <button class="delete-btn" onclick="removeWidget(this)">×</button>
+            </div>
+
+            <div class="item-list" style="max-height: 180px;">
+              <div class="list-item">🚫 No glass containers near or in the pool area.</div>
+              <div class="list-item">🛑 No diving in shallow areas.</div>
+              <div class="list-item">👶 Children must be supervised by an adult at all times.</div>
+              <div class="list-item">🏃 No running or rough horseplay on wet pool tiles.</div>
+            </div>
+
+            <input type="text" class="pool-rule-input" placeholder="Add custom rule (e.g., Pool closes at 11 PM)" style="margin-top:10px;" />
+            <button class="btn-action" onclick="addPoolRule(this)">Add Custom Rule</button>
+          `;
+          break;
+      }
+
+      card.innerHTML = content;
+      dropZone.appendChild(card);
+
+      if (type === 'countdown') startCountdown(card.querySelector('.date-input'));
+    }
+
+    function removeWidget(btn) {
+      const card = btn.closest('.widget-card');
+      if (card.timerId) clearInterval(card.timerId);
+      card.remove();
+    }
+
+    function startCountdown(input) {
+      const card = input.closest('.widget-card');
+      const display = card.querySelector('.countdown-display');
+      if (card.timerId) clearInterval(card.timerId);
+
+      function updateTimer() {
+        const diff = new Date(input.value).getTime() - new Date().getTime();
+        if (diff <= 0) { display.innerText = "🎉 Trip Time!"; clearInterval(card.timerId); return; }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        display.innerText = `${days}d ${hours}h ${mins}m ${secs}s`;
+      }
+      updateTimer();
+      card.timerId = setInterval(updateTimer, 1000);
+    }
+
+    /* 🎒 PACKING CHECKLIST */
+    function addPackingItem(btn) {
+      const card = btn.closest('.widget-card');
+      const input = card.querySelector('.pack-input');
+      const list = card.querySelector('.pack-list');
+
+      if (input.value.trim() !== '') {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; width:100%;">
+            <input type="checkbox" onchange="togglePackItem(this)" style="width:auto; margin:0;" />
+            <span>${input.value}</span>
+          </label>
+          <button style="background:none; border:none; color:#e57373; cursor:pointer;" onclick="removePackItem(this)">×</button>
+        `;
+        list.appendChild(item);
+        input.value = '';
+        updatePackingProgress(card);
+      }
+    }
+
+    function togglePackItem(checkbox) {
+      const item = checkbox.closest('.list-item');
+      item.classList.toggle('completed', checkbox.checked);
+      updatePackingProgress(checkbox.closest('.widget-card'));
+    }
+
+    function removePackItem(btn) {
+      const card = btn.closest('.widget-card');
+      btn.parentElement.remove();
+      updatePackingProgress(card);
+    }
+
+    function updatePackingProgress(card) {
+      const total = card.querySelectorAll('.pack-list .list-item').length;
+      const checked = card.querySelectorAll('.pack-list .list-item input:checked').length;
+      const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+      card.querySelector('.progress-bar').style.width = `${percent}%`;
+      card.querySelector('.progress-text').innerText = `${percent}% Packed (${checked}/${total})`;
+    }
+
+    /* 💰 BUDGET TRACKER */
+    function addExpense(btn) {
+      const card = btn.closest('.widget-card');
+      const descInput = card.querySelector('.expense-desc');
+      const amountInput = card.querySelector('.expense-amount');
+      const list = card.querySelector('.expense-list');
+
+      const desc = descInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+
+      if (desc !== '' && !isNaN(amount)) {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.setAttribute('data-amount', amount);
+        item.innerHTML = `
+          <span>💵 <b>${desc}</b>: $${amount.toFixed(2)}</span>
+          <button style="background:none; border:none; color:#e57373; cursor:pointer;" onclick="removeExpense(this)">×</button>
+        `;
+        list.appendChild(item);
+
+        descInput.value = '';
+        amountInput.value = '';
+        updateExpenseTotal(card);
+      }
+    }
+
+    function removeExpense(btn) {
+      const card = btn.closest('.widget-card');
+      btn.parentElement.remove();
+      updateExpenseTotal(card);
+    }
+
+    function updateExpenseTotal(card) {
+      const items = card.querySelectorAll('.expense-list .list-item');
+      const targetBudget = parseFloat(card.querySelector('.target-budget').value) || 0;
+      
+      let spent = 0;
+      items.forEach(item => {
+        spent += parseFloat(item.getAttribute('data-amount') || 0);
+      });
+
+      const remaining = targetBudget - spent;
+      const totalDiv = card.querySelector('.total-display');
+
+      if (remaining < 0) {
+        totalDiv.style.color = '#e53935';
+        totalDiv.innerHTML = `
+          <div>Spent: $${spent.toFixed(2)} / $${targetBudget.toFixed(2)}</div>
+          <div class="balance-text" style="font-size:0.85rem; margin-top:4px;">⚠️ Over Budget by $${Math.abs(remaining).toFixed(2)}</div>
+        `;
+      } else {
+        totalDiv.style.color = 'var(--accent)';
+        totalDiv.innerHTML = `
+          <div>Spent: $${spent.toFixed(2)} / $${targetBudget.toFixed(2)}</div>
+          <div class="balance-text" style="font-size:0.85rem; margin-top:4px;">Remaining: $${remaining.toFixed(2)}</div>
+        `;
+      }
+    }
+
+    /* 🎵 SONG PLANNER LOGIC */
+    function addSong(btn) {
+      const card = btn.closest('.widget-card');
+      const input = card.querySelector('.song-input');
+      const list = card.querySelector('.song-list');
+      
+      if (input.value.trim() !== '') {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `<span>🎶 ${input.value}</span> <button style="background:none; border:none; color:#e57373; cursor:pointer;" onclick="this.parentElement.remove()">×</button>`;
+        list.appendChild(item);
+        input.value = '';
+      }
+    }
+
+    /* 📅 ROUTINE LOGIC */
+    function addRoutine(btn) {
+      const card = btn.closest('.widget-card');
+      const timeInput = card.querySelector('.routine-time');
+      const descInput = card.querySelector('.routine-desc');
+      const list = card.querySelector('.routine-list');
+      
+      if (timeInput.value.trim() !== '' && descInput.value.trim() !== '') {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `<span>🕒 <b>${timeInput.value}</b> — ${descInput.value}</span> <button style="background:none; border:none; color:#e57373; cursor:pointer;" onclick="this.parentElement.remove()">×</button>`;
+        list.appendChild(item);
+        timeInput.value = '';
+        descInput.value = '';
+      }
+    }
+
+    /* 🏊 POOL SAFETY LOGIC */
+    function addPoolRule(btn) {
+      const card = btn.closest('.widget-card');
+      const input = card.querySelector('.pool-rule-input');
+      const list = card.querySelector('.item-list');
+      
+      if (input.value.trim() !== '') {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `<span>📌 ${input.value}</span> <button style="background:none; border:none; color:#e57373; cursor:pointer;" onclick="this.parentElement.remove()">×</button>`;
+        list.appendChild(item);
+        input.value = '';
+      }
+    }
+  </script>
+</body>
+</html>
